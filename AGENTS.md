@@ -6,6 +6,9 @@ enters the token from their brand email in the client’s secure Authorization
 header. Keep the token out of chat and tool arguments.
 
 - **Find the workspace.** Call `list_workspaces` and use the workspace the participant chooses.
+- **Get the HTN current preview.** In **HTN Taiwan current feed**, use `latest_preview_version_id`. Reuse a successful job for that version or poll a matching job in progress. If needed, read `source_contract.as_of` with `get_data_version` and queue `create_planning_job` with `run_type: allocation_only` and the preview version.
+- **Report the assumptions and questions.** Read `result.audit.preview` from `get_planning_job`. Show the participating shops, stock date, receipt date, dispatch date, assumptions, and open questions with the recommendations. Download `recommendations.xlsx` and point the participant to its **Data review** sheet. Treat the result as a review recommendation.
+- **Use verified answers.** If the participant has connected BLS, use it to check the requested facts. State the evidence for any answer and ask the participant about the remaining gaps. To incorporate verified corrections, use a new `htn_preview` import and job. See the [HTN preview workflow](examples/htn/README.md#review-the-latest-htn-recommendations).
 - **Get reports.** Call `list_published_files` and `download_published_file`. Give the participant the browser links.
 - **Run a historical plan.** Read the workspace’s `head_version_id` with `get_data_version`. Use the returned `source_contract.as_of` with `create_planning_job`, then poll `get_planning_job`.
 - **Find a past result.** Use `list_workspace_planning_jobs` if the job ID is missing. Use `download_planning_artifact` to get the Excel file.

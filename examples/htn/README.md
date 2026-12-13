@@ -4,6 +4,63 @@ Use the HTN token from your pilot access email with the hosted MCP server.
 Follow the [client setup](../../README.md#connect-your-mcp-client) or use
 [mcp.example.json](mcp.example.json). The server entry is `taiwan-transfer-pilot-htn`.
 
+## Review the latest HTN recommendations
+
+Ask your agent:
+
+> Open **HTN Taiwan current feed** and show me the latest recommendations and
+> workbook. Summarize the assumptions and open questions. Use our BLS connection
+> to answer questions you can verify, and tell me what still needs our input.
+
+1. Call `list_workspaces` and choose **HTN Taiwan current feed**. Use
+   `latest_preview_version_id` for a preview, including before a live data head
+   is available. Use `list_workspace_planning_jobs` to find a successful
+   `allocation_only` job for that version, or poll a matching job in progress.
+2. If the version needs a job, call `get_data_version`. Use its
+   `source_contract.as_of` and the preview version ID with `create_planning_job`
+   in `allocation_only` mode. Poll `get_planning_job` until it completes.
+3. Use `list_planning_recommendations` to show the proposed transfers. Summarize
+   `result.audit.preview`, including the stock, receipt and dispatch dates,
+   the participating shops, any excluded stock, and the assumptions and
+   questions. A successful job can have open questions or zero proposed moves.
+4. Give the participant the `recommendations.xlsx` browser link from
+   `download_planning_artifact`. The **Data review** sheet shows the dates,
+   assumptions, and the input that would answer each question. The proposed
+   moves are for review. Confirm availability and bookings before dispatch.
+
+### Incorporate verified answers
+
+Use the participant's authorized BLS connection when available. For each
+answer, record its source and the date it applies to. Ask the participant
+about items that the available evidence leaves open.
+
+To rerun with corrected facts, call `import_data_batch` with
+`kind: htn_preview` and a fresh idempotency key. Reuse unchanged upload IDs
+from `get_data_version` and upload the corrected files to the same workspace.
+The preview takes these inputs:
+
+| Dataset | Fields |
+| --- | --- |
+| `locations` | `loc`, `role`, `channel` |
+| `stock` | `loc`, `sku`, `inventory_date`, `onhand_units`, optional `reserved_out_units` |
+| `sales` | `loc`, `sku`, `sold14`, `sold30` for the 14- and 30-day gross unit totals through the stock date |
+| `events` | Optional dated holds from the workspace, including `pause_source` and `pause_all` |
+| `transfers`, `commitments` | Optional verified movement or approved open transfer records |
+
+In `events`, use `event_id`, `loc`, `sku`, `action`, `start_date`, `end_date`,
+and `known_on`. A blank `sku` applies to all SKUs at the location. The start
+and end dates are inclusive dispatch dates.
+
+Use `stock_date`, `sales_start`, and `dispatch_date` in `source_contract`.
+Optional fields are `protected_top20` for verified `Style|Color` groups ranked
+by 28-day units sold across non-popup stores, `stock_basis_confirmed` for a
+verified physical-stock basis, and `covered_event_ids` for bookings already
+counted in `reserved_out_units`.
+Keep stock on its observed date. Select a current or future dispatch date
+for a new import. Carry over the applicable dated exclusions. Open the new
+version with the same allocation-only workflow. The earlier job stays
+available for comparison.
+
 ## Review the historical results and rerun the first plan
 
 Ask your agent:

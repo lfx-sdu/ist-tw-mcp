@@ -22,7 +22,12 @@ PlanningArtifact = Literal['recommendations.xlsx','recommendations.csv','run_aud
 
 def create_mcp(api_url,api_token,*,client=None,max_file_bytes=8*1024*1024,download_dir=None):
     if not api_token:raise ValueError('customer API credential required for MCP')
-    server=FastMCP('Inter-store Transfer',instructions='Upload baseline or incremental files, run planning, review recommendations and save plan files locally. All tools use the customer API identity. Uploads use bounded base64 content or registered upload IDs.')
+    server=FastMCP('Inter-store Transfer', instructions=(
+        'Upload inputs, run planning, review recommendations and save plan files locally. '
+        'For HTN Taiwan current feed, use latest_preview_version_id and allocation_only at its source_contract.as_of. '
+        'Report the preview dates, scope, assumptions and open questions in result.audit.preview. '
+        'Use a new HTN preview version to incorporate verified answers. All tools use the customer API identity.'
+    ))
     headers = {'Authorization': 'Bearer ' + api_token}
     download_root = Path(download_dir).expanduser().resolve() if download_dir else None
 
@@ -114,7 +119,7 @@ def create_mcp(api_url,api_token,*,client=None,max_file_bytes=8*1024*1024,downlo
 
     @server.tool()
     async def list_workspaces(limit: PageLimit = 20, offset: PageOffset = 0) -> dict:
-        """Find workspace IDs by listing the workspaces available to this account."""
+        """Find workspaces, live versions and the latest HTN recommendation preview version, where available."""
         return await call('GET', f'/v1/workspaces?limit={limit}&offset={offset}')
 
     @server.tool()
@@ -123,7 +128,7 @@ def create_mcp(api_url,api_token,*,client=None,max_file_bytes=8*1024*1024,downlo
         return await call('POST','/v1/uploads',dict(workspace_id=workspace_id,dataset=dataset,format=format,filename=filename))
     @server.tool()
     async def upload_data_file(workspace_id:str,dataset:str,format:str,filename:str,content_base64:str)->dict:
-        """Upload a baseline or weekly delta file, bounded to 8 MiB decoded."""
+        """Upload a baseline, delta or HTN preview file, bounded to 8 MiB decoded."""
         if len(content_base64)>4*((max_file_bytes+2)//3):raise ValueError('MCP file exceeds size limit; use the binary upload API')
         try:data=base64.b64decode(content_base64,validate=True)
         except ValueError:raise ValueError('file content must be valid base64') from None
@@ -133,23 +138,23 @@ def create_mcp(api_url,api_token,*,client=None,max_file_bytes=8*1024*1024,downlo
     @server.tool()
     async def import_data_batch(workspace_id:str,kind:str,idempotency_key:str,uploads:list[dict],source_contract:dict|None=None,
         base_version_id:str|None=None,period_start:str|None=None,period_end:str|None=None,coverage:dict|None=None)->dict:
-        """Atomically commit a baseline or explicit delta batch against its expected parent."""
+        """Commit a baseline, delta, or HTN preview. HTN previews use kind htn_preview and workspace-scoped stock and sales files."""
         data=dict(workspace_id=workspace_id,kind=kind,idempotency_key=idempotency_key,uploads=uploads,
             source_contract=source_contract,base_version_id=base_version_id,period_start=period_start,period_end=period_end,coverage=coverage)
         return await call('POST','/v1/imports',{k:v for k,v in data.items() if v is not None})
     @server.tool()
     async def get_data_version(version_id:str)->dict:
-        """Inspect immutable data version and source declarations."""
+        """Inspect an immutable data version including the dates and uploads for an HTN preview."""
         return await call('GET','/v1/data-versions/'+version_id)
     @server.tool()
     async def create_planning_job(workspace_id:str,version_id:str,as_of:str,idempotency_key:str,
         run_type:Literal['full','allocation_only']='full',allocation_rules:dict|None=None,profile_draft_id:str|None=None,active_profile_id:str|None=None)->dict:
-        """Queue a full ML+feedback+consolidation run or a pure allocation rule scenario."""
+        """Queue a full or allocation-only plan. For an HTN preview, use its version ID, source_contract.as_of and allocation_only."""
         return await call('POST','/v1/planning-jobs',dict(workspace_id=workspace_id,version_id=version_id,as_of=as_of,
             idempotency_key=idempotency_key,run_type=run_type,allocation_rules=allocation_rules,profile_draft_id=profile_draft_id,active_profile_id=active_profile_id))
     @server.tool()
     async def get_planning_job(job_id:str)->dict:
-        """Read job status and, once complete, the run audit and available files."""
+        """Read job status and files. For completed HTN previews, read assumptions and questions from result.audit.preview."""
         return await call('GET','/v1/planning-jobs/'+job_id)
 
     @server.tool()

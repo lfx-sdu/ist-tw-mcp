@@ -2,7 +2,8 @@
 
 Connect your MCP client to the hosted Taiwan inter-store transfer pilot. Use it
 to retrieve historical reports, rerun plans, and open recommendations and weekly
-sales audits in Excel.
+sales audits in Excel. HTN participants can also review dated recommendations
+with the assumptions and open data questions that come with them.
 
 ## Connect your MCP client
 
@@ -34,7 +35,7 @@ synthetic walkthrough.
 
 | Workspace | Example |
 | --- | --- |
-| HTN | [Rerun the first plan and compare planning modes](examples/htn/README.md) |
+| HTN | [Review current recommendations, data questions, and historical plans](examples/htn/README.md) |
 | APM | [Rerun the first plan and recover the sample weekly sales audit](examples/apm/README.md) |
 | ROS | [Rerun the first plan and preview a piece cap](examples/ros/README.md) |
 
@@ -46,9 +47,10 @@ synthetic walkthrough.
 | Get the Phase 3 PDF, workbook or historical input archive | `list_published_files`, `download_published_file` |
 | Review a profile or preview rule changes | `get_profile_template`, `create_profile_draft`, `validate_profile_draft`, `preview_profile_draft` |
 | Run a plan | `get_data_version`, `get_run_options`, `create_planning_job`, `get_planning_job` |
+| Review a current HTN preview and its data questions | `list_workspaces`, `list_workspace_planning_jobs`, `get_planning_job`, `download_planning_artifact` |
 | Review recommendations or save the result | `list_planning_recommendations`, `download_planning_artifact` |
 | Inspect and map an approved export | `get_dataset_contracts`, `create_upload`, `get_upload_status`, `inspect_uploaded_data`, `validate_data_mapping`, `save_mapping_version`, `apply_data_mapping` |
-| Commit baseline inputs or weekly changes | `import_data_batch` |
+| Commit baseline inputs or weekly changes, or register an HTN preview | `import_data_batch` |
 | Compare a prior plan with the completed week's sales | `create_weekly_audit`, `get_planning_job`, `download_planning_artifact` |
 
 **Full** uses the workspace's assigned planning profile and frozen models for the
@@ -62,6 +64,11 @@ The historical workspace starts with a fixed data version. Call
 scores and reruns planning. **Allocation-only** uses historical sales and stock.
 The Phase 3 files contain the completed multiweek study. The input archive
 covers its first decision date. Use a separate workspace to upload new data.
+
+**HTN Taiwan current feed** exposes the latest review input as
+`latest_preview_version_id`. The preview has separate stock, receipt and
+dispatch dates. Its job result and workbook show the assumptions, shops in
+scope, and questions the agent can help answer. [HTN preview walkthrough](examples/htn/README.md#review-the-latest-htn-recommendations)
 
 A new weekly sales audit uses a successful prior-week plan and a version with
 complete recorded sales for the reviewed Monday–Sunday week. It compares
