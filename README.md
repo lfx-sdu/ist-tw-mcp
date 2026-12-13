@@ -65,7 +65,13 @@ scores and reruns planning. **Allocation-only** uses historical sales and stock.
 The Phase 3 files contain the completed multiweek study. The input archive
 covers its first decision date. Use a separate workspace to upload new data.
 
-**HTN Taiwan current feed** exposes the latest review input as
+The **HTN weekly pilot** uses Full planning, starting with the demand model
+on the week's checked inputs. In **HTN Taiwan current feed**, look for the
+week's successful Full job and verify the forecast audit. Report the current
+status if the workspace has no data head or the Full job is pending. The
+historical Full result is available for the walkthrough.
+
+**HTN Taiwan current feed** also exposes the latest optional review input as
 `latest_preview_version_id`. The preview has separate stock, receipt and
 dispatch dates. Its job result and workbook show the assumptions, shops in
 scope, and questions the agent can help answer. [HTN preview walkthrough](examples/htn/README.md#review-the-latest-htn-recommendations)

@@ -24,7 +24,9 @@ def create_mcp(api_url,api_token,*,client=None,max_file_bytes=8*1024*1024,downlo
     if not api_token:raise ValueError('customer API credential required for MCP')
     server=FastMCP('Inter-store Transfer', instructions=(
         'Upload inputs, run planning, review recommendations and save plan files locally. '
-        'For HTN Taiwan current feed, use latest_preview_version_id and allocation_only at its source_contract.as_of. '
+        'For the HTN weekly pilot, use the successful current-feed full job for the requested week and check the forecast audit. '
+        'Report the status if the current data head or successful Full job is unavailable. '
+        'For an optional HTN preview, use latest_preview_version_id and allocation_only at its source_contract.as_of. '
         'Report the preview dates, scope, assumptions and open questions in result.audit.preview. '
         'Use a new HTN preview version to incorporate verified answers. All tools use the customer API identity.'
     ))

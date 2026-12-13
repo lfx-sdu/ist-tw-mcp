@@ -4,9 +4,19 @@ Use the HTN token from your pilot access email with the hosted MCP server.
 Follow the [client setup](../../README.md#connect-your-mcp-client) or use
 [mcp.example.json](mcp.example.json). The server entry is `taiwan-transfer-pilot-htn`.
 
+## Get the weekly Full pilot list
+
+In **HTN Taiwan current feed**, use `list_workspace_planning_jobs` to find
+the week's successful `full` job. Check that the input version is for the
+requested week and that `result.audit.forecast_inferred` is true. Use
+`list_planning_recommendations` for the proposal rows and
+`download_planning_artifact` for `recommendations.xlsx`. If the current
+workspace has no data head or the Full job is pending, report that status.
+The historical workspace supplies the [Full walkthrough](#review-the-historical-results-and-rerun-the-first-plan).
+
 ## Review the latest HTN recommendations
 
-Ask your agent:
+For an optional rules-based preview, ask your agent:
 
 > Open **HTN Taiwan current feed** and show me the latest recommendations and
 > workbook. Summarize the assumptions and open questions. Use our BLS connection
