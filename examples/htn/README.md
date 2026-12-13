@@ -6,13 +6,20 @@ Follow the [client setup](../../README.md#connect-your-mcp-client) or use
 
 ## Get the weekly Full pilot list
 
-In **HTN Taiwan current feed**, use `list_workspace_planning_jobs` to find
-the week's successful `full` job. Check that the input version is for the
-requested week and that `result.audit.forecast_inferred` is true. Use
-`list_planning_recommendations` for the proposal rows and
-`download_planning_artifact` for `recommendations.xlsx`. If the current
-workspace has no data head or the Full job is pending, report that status.
-The historical workspace supplies the [Full walkthrough](#review-the-historical-results-and-rerun-the-first-plan).
+1. In **HTN Taiwan current feed**, read `latest_full_version_id` with
+   `get_data_version` and check the stock and dispatch dates against the
+   requested week. For an earlier week, look up the saved job and its version.
+2. Use `list_workspace_planning_jobs` to find the matching `full` job. Reuse
+   a successful job or poll a matching job in progress. If needed, call
+   `create_planning_job` with this version and its `source_contract.as_of`.
+   Poll `get_planning_job` to completion.
+3. Check that `result.audit.forecast_inferred` is true. Summarize the scope,
+   stock and receipt dates, and data review questions in `result.audit.htn_full_pilot`.
+   Use `list_planning_recommendations` for the proposal rows and
+   `download_planning_artifact` for `recommendations.xlsx`.
+
+Report when the requested week's Full inputs are pending. The historical
+workspace supplies the [Full walkthrough](#review-the-historical-results-and-rerun-the-first-plan).
 
 ## Review the latest HTN recommendations
 

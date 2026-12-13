@@ -66,10 +66,11 @@ The Phase 3 files contain the completed multiweek study. The input archive
 covers its first decision date. Use a separate workspace to upload new data.
 
 The **HTN weekly pilot** uses Full planning, starting with the demand model
-on the week's checked inputs. In **HTN Taiwan current feed**, look for the
-week's successful Full job and verify the forecast audit. Report the current
-status if the workspace has no data head or the Full job is pending. The
-historical Full result is available for the walkthrough.
+on the week's checked inputs. In **HTN Taiwan current feed**, find the dated
+`latest_full_version_id`, then look for the week's Full job in that workspace.
+The Full audit and Excel **Data review** sheet show the stock date, forecast
+coverage and open data questions. Report pending inputs or jobs when applicable.
+[Get the weekly Full pilot list](examples/htn/README.md#get-the-weekly-full-pilot-list)
 
 **HTN Taiwan current feed** also exposes the latest optional review input as
 `latest_preview_version_id`. The preview has separate stock, receipt and
