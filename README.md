@@ -73,6 +73,9 @@ keep recommendation IDs. **Data review** shows stock coverage and questions.
 Report pending inputs or jobs when applicable.
 [Get the weekly Full pilot list](examples/htn/README.md#get-the-weekly-full-pilot-list)
 
+For a completed week, `download_weekly_bundle` retrieves both Excel files
+in one ZIP. Use the Monday date and the report type. [Completed-week ZIP](examples/htn/README.md#download-a-completed-week-zip)
+
 **HTN Taiwan current feed** also exposes the latest optional review input as
 `latest_preview_version_id`. The preview has separate stock, receipt and
 dispatch dates. Its job result and workbook show the assumptions, shops in

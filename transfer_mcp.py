@@ -1,6 +1,7 @@
 """Per-customer MCP stdio tools using the same authenticated HTTP API."""
 import base64,json,os
 from contextlib import asynccontextmanager
+from datetime import date
 import hashlib
 import re
 from pathlib import Path
@@ -26,7 +27,7 @@ def create_mcp(api_url,api_token,*,client=None,max_file_bytes=8*1024*1024,downlo
         'Upload inputs, run planning, review recommendations and save plan files locally. '
         'For the HTN weekly pilot, use latest_full_version_id when its dates match the requested week. '
         'Reuse the latest matching Full job or plan at source_contract.as_of. Start the review with the Instructions sheet in recommendations.xlsx. '
-        'Report the forecast audit and Full data review questions. '
+        'Report the forecast audit and Full data review questions. Use download_weekly_bundle for a completed week. '
         'Report when the requested week’s Full inputs are pending. '
         'For an optional HTN preview, use latest_preview_version_id and allocation_only at its source_contract.as_of. '
         'Report the preview dates, scope, assumptions and open questions in result.audit.preview. '
@@ -169,6 +170,26 @@ def create_mcp(api_url,api_token,*,client=None,max_file_bytes=8*1024*1024,downlo
         return await call('POST', f'/v1/workspaces/{workspace_id}/weekly-audit-jobs',
                           dict(planning_job_id=planning_job_id, sales_version_id=sales_version_id,
                                week_start=week_start, as_of=as_of, idempotency_key=idempotency_key))
+
+    @server.tool()
+    async def publish_weekly_bundle(workspace_id: ResourceId, week_start: date,
+                                    bundle_kind: Literal['pilot', 'retrospective'], review_upload_id: ResourceId,
+                                    audit_upload_id: ResourceId, idempotency_key: str,
+                                    planning_job_id: ResourceId | None = None) -> dict:
+        """Publish matching HTN recommendation and outcome Excel uploads as one completed-week ZIP."""
+        body = dict(week_start=week_start.isoformat(), bundle_kind=bundle_kind, review_upload_id=review_upload_id,
+                    audit_upload_id=audit_upload_id, idempotency_key=idempotency_key, planning_job_id=planning_job_id)
+        return await call('POST', f'/v1/workspaces/{workspace_id}/weekly-bundles', body)
+
+    @server.tool()
+    async def download_weekly_bundle(workspace_id: ResourceId, week_start: date,
+                                     bundle_kind: Literal['pilot', 'retrospective'] = 'pilot') -> dict:
+        """Verify and save the ZIP for the specified closed HTN week and report type."""
+        if download_root is None:
+            raise ValueError('Set TRANSFER_MCP_DOWNLOAD_DIR in the local MCP launcher to save files.')
+        bundle = await call('GET', f'/v1/workspaces/{workspace_id}/weekly-bundles/{week_start.isoformat()}?bundle_kind={bundle_kind}')
+        saved = await save_file(f"/v1/weekly-bundles/{bundle['id']}/content", bundle['filename'], expected=bundle)
+        return {**bundle, **saved}
 
     @server.tool()
     async def list_workspace_planning_jobs(workspace_id: ResourceId, limit: PageLimit = 10,

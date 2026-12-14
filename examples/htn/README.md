@@ -23,6 +23,18 @@ Follow the [client setup](../../README.md#connect-your-mcp-client) or use
 Report when the requested week's Full inputs are pending. The historical
 workspace supplies the [Full walkthrough](#review-the-historical-results-and-rerun-the-first-plan).
 
+## Download a completed-week ZIP
+
+In **HTN Taiwan current feed**, call `download_weekly_bundle` with the
+Monday date and the report type. For the 7–13 December retrospective,
+use `week_start: 2026-12-07` and `bundle_kind: retrospective`. For a
+published operational pilot outcome use `bundle_kind: pilot`.
+
+The ZIP contains `recommendations.xlsx` and `outcome_audit.xlsx`. The
+recommendation workbook opens on **Instructions**, and the audit opens on
+**Summary** with its headline results, evidence dates and a guide to every tab.
+Recommendation IDs link the two workbooks.
+
 ## Review the latest HTN recommendations
 
 For an optional rules-based preview, ask your agent:
