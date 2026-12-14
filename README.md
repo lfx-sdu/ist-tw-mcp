@@ -67,9 +67,10 @@ covers its first decision date. Use a separate workspace to upload new data.
 
 The **HTN weekly pilot** uses Full planning, starting with the demand model
 on the week's checked inputs. In **HTN Taiwan current feed**, find the dated
-`latest_full_version_id`, then look for the week's Full job in that workspace.
-The Full audit and Excel **Data review** sheet show the stock date, forecast
-coverage and open data questions. Report pending inputs or jobs when applicable.
+`latest_full_version_id`, then open the week's latest successful Full job.
+The Excel **Instructions** sheet explains how to record review decisions and
+keep recommendation IDs. **Data review** shows stock coverage and questions.
+Report pending inputs or jobs when applicable.
 [Get the weekly Full pilot list](examples/htn/README.md#get-the-weekly-full-pilot-list)
 
 **HTN Taiwan current feed** also exposes the latest optional review input as

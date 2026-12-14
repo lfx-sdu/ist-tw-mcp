@@ -17,7 +17,7 @@ ResourceId = Annotated[str, Field(pattern=r'^[a-f0-9]{32}$')]
 PageLimit = Annotated[int, Field(ge=1, le=500)]
 PageOffset = Annotated[int, Field(ge=0)]
 PlanningArtifact = Literal['recommendations.xlsx','recommendations.csv','run_audit.json',
-                           'shipments.csv','brief.md','issues.csv','weekly_audit.xlsx']
+                           'shipments.csv','brief.md','issues.csv','opportunities.csv','weekly_audit.xlsx']
 
 
 def create_mcp(api_url,api_token,*,client=None,max_file_bytes=8*1024*1024,download_dir=None):
@@ -25,7 +25,8 @@ def create_mcp(api_url,api_token,*,client=None,max_file_bytes=8*1024*1024,downlo
     server=FastMCP('Inter-store Transfer', instructions=(
         'Upload inputs, run planning, review recommendations and save plan files locally. '
         'For the HTN weekly pilot, use latest_full_version_id when its dates match the requested week. '
-        'Reuse a matching Full job or plan at source_contract.as_of. Report the forecast audit and Full data review questions. '
+        'Reuse the latest matching Full job or plan at source_contract.as_of. Start the review with the Instructions sheet in recommendations.xlsx. '
+        'Report the forecast audit and Full data review questions. '
         'Report when the requested week’s Full inputs are pending. '
         'For an optional HTN preview, use latest_preview_version_id and allocation_only at its source_contract.as_of. '
         'Report the preview dates, scope, assumptions and open questions in result.audit.preview. '

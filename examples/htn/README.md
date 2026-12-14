@@ -10,13 +10,15 @@ Follow the [client setup](../../README.md#connect-your-mcp-client) or use
    `get_data_version` and check the stock and dispatch dates against the
    requested week. For an earlier week, look up the saved job and its version.
 2. Use `list_workspace_planning_jobs` to find the matching `full` job. Reuse
-   a successful job or poll a matching job in progress. If needed, call
+   the latest successful job or poll a matching job in progress. If needed, call
    `create_planning_job` with this version and its `source_contract.as_of`.
    Poll `get_planning_job` to completion.
 3. Check that `result.audit.forecast_inferred` is true. Summarize the scope,
    stock and receipt dates, and data review questions in `result.audit.htn_full_pilot`.
    Use `list_planning_recommendations` for the proposal rows and
-   `download_planning_artifact` for `recommendations.xlsx`.
+   `download_planning_artifact` for `recommendations.xlsx`. Open **Instructions**
+   first and use **Recommendations** to record decisions. Keep recommendation
+   IDs with the returned decisions. `opportunities.csv` holds planning diagnostics.
 
 Report when the requested week's Full inputs are pending. The historical
 workspace supplies the [Full walkthrough](#review-the-historical-results-and-rerun-the-first-plan).
